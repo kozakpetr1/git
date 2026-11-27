@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Git a GitHub od nuly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one readable column with a sticky table of contents on wide screens; code blocks are dark "terminal" slabs in both themes. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5b6577;
+  --line: #dde2ea;
+  --accent: #0c6e69;
+  --accent-soft: #e2f1ef;
+  --term-bg: #141a24;
+  --term-fg: #e6ebf2;
+  --term-muted: #8a96a8;
+  --term-accent: #6fd3c6;
+  --tip: #0c6e69;
+  --tip-bg: #e6f3f1;
+  --warn: #9a5b00;
+  --warn-bg: #fdf3e2;
+  --err: #b42318;
+  --err-bg: #fdecea;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b; --surface: #171d27; --fg: #e4e8ef; --muted: #9aa4b5; --line: #2a3240;
+    --accent: #5cc8bb; --accent-soft: #173431;
+    --term-bg: #0a0d12; --term-fg: #e6ebf2; --term-muted: #7f8b9d; --term-accent: #6fd3c6;
+    --tip: #5cc8bb; --tip-bg: #132a28; --warn: #f0b45a; --warn-bg: #2b2113; --err: #f3887d; --err-bg: #2e1717;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b; --surface: #171d27; --fg: #e4e8ef; --muted: #9aa4b5; --line: #2a3240;
+  --accent: #5cc8bb; --accent-soft: #173431;
+  --term-bg: #0a0d12; --term-fg: #e6ebf2; --term-muted: #7f8b9d; --term-accent: #6fd3c6;
+  --tip: #5cc8bb; --tip-bg: #132a28; --warn: #f0b45a; --warn-bg: #2b2113; --err: #f3887d; --err-bg: #2e1717;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 3rem; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; } nav.toc { display: none; } }
+
+header.top { max-width: 1120px; margin: 0 auto; padding-block: 3rem 2rem; border-bottom: 1px solid var(--line); margin-bottom: 2.5rem; }
+.eyebrow { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: .4rem 0 .8rem; text-wrap: balance; }
+.lead { max-width: 62ch; color: var(--muted); font-size: 1.1rem; margin: 0; }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; font-size: .9rem; }
+nav.toc p { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: .25rem .6rem; border-left: 2px solid var(--line); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--fg); border-left-color: var(--accent); }
+nav.toc ol ol { padding-left: .8rem; }
+
+main { min-width: 0; }
+section { margin-bottom: 3.5rem; scroll-margin-top: 1.5rem; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.2; margin: 0 0 1rem; text-wrap: balance; display: flex; gap: .7rem; align-items: baseline; }
+h2 .num { font-family: var(--font-mono); font-size: .95rem; color: var(--accent); background: var(--accent-soft); padding: .1rem .5rem; border-radius: 4px; }
+h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; margin: 2rem 0 .5rem; scroll-margin-top: 1.5rem; }
+h3 code { font-size: 1.05rem; }
+p, li { max-width: 68ch; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+code { font-family: var(--font-mono); font-size: .88em; background: var(--accent-soft); color: var(--fg); padding: .08rem .35rem; border-radius: 4px; }
+kbd { font-family: var(--font-mono); font-size: .85em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .35rem; background: var(--surface); }
+
+/* Terminal blocks */
+.term { position: relative; background: var(--term-bg); color: var(--term-fg); border-radius: 8px; margin: 1rem 0 1.25rem; max-width: 100%; }
+.term .bar { display: flex; justify-content: space-between; align-items: center; padding: .45rem .9rem; border-bottom: 1px solid rgba(255,255,255,.08); font-family: var(--font-mono); font-size: .72rem; color: var(--term-muted); letter-spacing: .04em; text-transform: uppercase; }
+.term pre { margin: 0; padding: .9rem 1rem 1rem; overflow-x: auto; font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; }
+.term pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+.term .c { color: var(--term-muted); }
+.term .k { color: var(--term-accent); }
+.term .add { color: #7ee2a0; }
+.term .del { color: #ff9b91; }
+.term.out { background: transparent; color: var(--fg); border: 1px dashed var(--line); }
+.term.out .bar { color: var(--muted); border-bottom-color: var(--line); }
+.copy { font: inherit; font-size: .72rem; color: var(--term-fg); background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 4px; padding: .15rem .55rem; cursor: pointer; text-transform: uppercase; letter-spacing: .04em; }
+.copy:hover { background: rgba(255,255,255,.16); }
+
+/* Steps */
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 1rem 0; display: grid; gap: .9rem; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 2.6rem; max-width: none; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: .05rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-mono); font-size: .85rem; font-weight: 600; color: var(--accent); border: 1.5px solid var(--accent); }
+
+/* Callouts */
+.note { border-radius: 6px; padding: .8rem 1rem; margin: 1.1rem 0; max-width: 72ch; }
+.note strong:first-child { display: block; font-family: var(--font-display); font-weight: 500; margin-bottom: .15rem; }
+.note p { margin: .3rem 0 0; }
+.note.tip { background: var(--tip-bg); }
+.note.tip strong:first-child { color: var(--tip); }
+.note.warn { background: var(--warn-bg); }
+.note.warn strong:first-child { color: var(--warn); }
+
+/* Diagram */
+.figure { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1.25rem 0; }
+.figure svg { display: block; min-width: 640px; width: 100%; height: auto; }
+.figure figcaption { font-size: .85rem; color: var(--muted); margin-top: .5rem; }
+svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+svg .box.remote { fill: var(--accent-soft); stroke: var(--accent); }
+svg .t { fill: var(--fg); font-family: var(--font-display); font-size: 15px; font-weight: 500; }
+svg .s { fill: var(--muted); font-family: var(--font-body); font-size: 11.5px; }
+svg .cmd { fill: var(--accent); font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; }
+svg .arrow { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+svg .arrow.back { stroke: var(--muted); stroke-dasharray: 5 4; }
+svg .cmd.back { fill: var(--muted); }
+
+/* Errors */
+.errors { display: grid; gap: 1rem; }
+.err { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; min-width: 0; }
+.err .msg { font-family: var(--font-mono); font-size: .85rem; color: var(--err); background: var(--err-bg); padding: .35rem .6rem; border-radius: 4px; display: block; overflow-x: auto; white-space: pre; }
+.err p { margin: .6rem 0 0; }
+
+/* Cheat sheet */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .55rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+td kbd { font-size: .8em; }
+td code { background: none; padding: 0; color: var(--accent); font-weight: 600; }
+
+footer { max-width: 1120px; margin: 0 auto; border-top: 1px solid var(--line); padding-top: 1.2rem; color: var(--muted); font-size: .85rem; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="top">
+  <div class="eyebrow">Návod pro začátečníky · Windows + PowerShell</div>
+  <h1>Git a GitHub od nuly</h1>
+  <p class="lead">Krok za krokem: založíte repozitář na GitHubu, vytvoříte repozitář u sebe v počítači, propojíte je naučíte se příkazy, které budete používat každý den, a ukážeme si, jak totéž udělat klikáním ve VS Code.</p>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Obsah">
+    <p>Obsah</p>
+    <ol>
+      <li><a href="#zaklady">Co je Git a GitHub</a></li>
+      <li><a href="#priprava">Příprava počítače</a></li>
+      <li><a href="#github">1. Repozitář na GitHubu</a></li>
+      <li><a href="#lokalni">2. Lokální repozitář</a></li>
+      <li><a href="#propojeni">3. Propojení a první push</a></li>
+      <li><a href="#prikazy">4. Příkazy pro každý den</a>
+        <ol>
+          <li><a href="#status">status</a></li>
+          <li><a href="#add-commit">add a commit</a></li>
+          <li><a href="#log">log</a></li>
+          <li><a href="#diff">diff</a></li>
+          <li><a href="#push-pull">push a pull</a></li>
+          <li><a href="#vetve">branch, switch, merge</a></li>
+          <li><a href="#gitignore">.gitignore</a></li>
+          <li><a href="#restore">restore</a></li>
+        </ol>
+      </li>
+      <li><a href="#vscode">5. Git ve VS Code</a>
+        <ol>
+          <li><a href="#vsc-panel">Panel Source Control</a></li>
+          <li><a href="#vsc-zacatek">Nový projekt a publikace</a></li>
+          <li><a href="#vsc-commit">Commit a synchronizace</a></li>
+          <li><a href="#vsc-vetve">Větve a konflikty</a></li>
+          <li><a href="#vsc-mapa">Příkaz ↔ tlačítko</a></li>
+        </ol>
+      </li>
+      <li><a href="#chyby">Časté chyby</a></li>
+      <li><a href="#tahak">Tahák</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+  <!-- ============ ZÁKLADY ============ -->
+  <section id="zaklady">
+    <h2>Co je Git a GitHub</h2>
+    <p><strong>Git</strong> je program ve vašem počítači. Hlídá změny v souborech projektu a ukládá jejich historii. Každé uložení se jmenuje <strong>commit</strong> – je to něco jako uložená pozice ve hře, ke které se můžete kdykoliv vrátit.</p>
+    <p><strong>GitHub</strong> je webová služba, kam si repozitář nahrajete. Máte tak zálohu, můžete pracovat ve škole i doma a sdílet kód se spolužáky nebo s učitelem.</p>
+    <p><strong>Repozitář</strong> (zkráceně „repo“) je složka s projektem, ve které Git sleduje změny.</p>
+
+    <figure class="figure">
+      <svg viewBox="0 0 760 210" role="img" aria-label="Schéma: pracovní složka, git add, přípravná oblast, git commit, lokální repozitář, git push, GitHub; zpět git pull">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill: var(--accent)"></path>
+          </marker>
+          <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"></path>
+          </marker>
+        </defs>
+        <rect class="box" x="10" y="40" width="150" height="74" rx="8"></rect>
+        <text class="t" x="85" y="72" text-anchor="middle">Pracovní složka</text>
+        <text class="s" x="85" y="94" text-anchor="middle">soubory, které upravujete</text>
+
+        <rect class="box" x="210" y="40" width="150" height="74" rx="8"></rect>
+        <text class="t" x="285" y="72" text-anchor="middle">Přípravná oblast</text>
+        <text class="s" x="285" y="94" text-anchor="middle">(staging) – co půjde do commitu</text>
+
+        <rect class="box" x="410" y="40" width="150" height="74" rx="8"></rect>
+        <text class="t" x="485" y="72" text-anchor="middle">Lokální repozitář</text>
+        <text class="s" x="485" y="94" text-anchor="middle">historie commitů u vás</text>
+
+        <rect class="box remote" x="610" y="40" width="140" height="74" rx="8"></rect>
+        <text class="t" x="680" y="72" text-anchor="middle">GitHub</text>
+        <text class="s" x="680" y="94" text-anchor="middle">vzdálený repozitář (origin)</text>
+
+        <line class="arrow" x1="160" y1="77" x2="206" y2="77" marker-end="url(#ah)"></line>
+        <text class="cmd" x="185" y="30" text-anchor="middle">git add</text>
+        <line class="arrow" x1="360" y1="77" x2="406" y2="77" marker-end="url(#ah)"></line>
+        <text class="cmd" x="385" y="30" text-anchor="middle">git commit</text>
+        <line class="arrow" x1="560" y1="77" x2="606" y2="77" marker-end="url(#ah)"></line>
+        <text class="cmd" x="585" y="30" text-anchor="middle">git push</text>
+
+        <path class="arrow back" d="M680,114 L680,160 L85,160 L85,118" marker-end="url(#ahb)"></path>
+        <text class="cmd back" x="382" y="185" text-anchor="middle">git pull / git clone  (stáhne změny z GitHubu k vám)</text>
+      </svg>
+      <figcaption>Cesta změny: upravíte soubor → <code>git add</code> → <code>git commit</code> → <code>git push</code>. Opačným směrem vede <code>git pull</code>.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ PŘÍPRAVA ============ -->
+  <section id="priprava">
+    <h2>Příprava počítače</h2>
+    <p>Tohle stačí udělat jednou na každém počítači.</p>
+    <ol class="steps">
+      <li><strong>Založte si účet</strong> na <a href="https://github.com/signup" target="_blank" rel="noopener">github.com</a>. Jako uživatelské jméno zvolte něco rozumného, bude vidět v adresách vašich projektů. V tomto návodu je to <code>jmeno-zaka</code>.</li>
+      <li><strong>Nainstalujte Git.</strong> Stáhněte ho z <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">git-scm.com</a>, nebo v PowerShellu spusťte:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>winget install --id Git.Git -e</code></pre></div>
+        Pak PowerShell zavřete a otevřete znovu a ověřte instalaci:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git --version</code></pre></div>
+        <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>git version 2.47.0.windows.1</code></pre></div>
+      </li>
+      <li><strong>Řekněte Gitu, kdo jste.</strong> Jméno a e-mail se zapisují ke každému commitu. Použijte stejný e-mail jako na GitHubu.
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git config --global user.name "Jan Novák"
+git config --global user.email "jmeno-zaka@example.com"
+git config --global init.defaultBranch main</code></pre></div>
+        Poslední řádek zajistí, že se hlavní větev bude jmenovat <code>main</code>, stejně jako na GitHubu.
+      </li>
+    </ol>
+    <div class="note tip"><strong>Tip</strong><p>Pokud nechcete na GitHubu ukazovat svůj skutečný e-mail, najdete v <em>Settings → Emails</em> skrytou adresu ve tvaru <code>…@users.noreply.github.com</code> a můžete ji použít místo něj.</p></div>
+  </section>
+
+  <!-- ============ 1. GITHUB ============ -->
+  <section id="github">
+    <h2><span class="num">1</span> Repozitář na GitHubu</h2>
+    <ol class="steps">
+      <li>Přihlaste se na GitHub a vpravo nahoře klikněte na <kbd>+</kbd> → <strong>New repository</strong>.</li>
+      <li>Do <strong>Repository name</strong> napište název, třeba <code>muj-projekt</code>. Používejte malá písmena, pomlčky a žádnou diakritiku ani mezery.</li>
+      <li>Zvolte <strong>Public</strong> (vidí ho každý) nebo <strong>Private</strong> (jen vy a lidé, které pozvete).</li>
+      <li>Pokud už máte projekt v počítači (postup níže v kapitole 2 a 3), <strong>nic dalšího nezaškrtávejte</strong> – žádné README, .gitignore ani licenci. Repozitář musí zůstat prázdný.</li>
+      <li>Klikněte na <strong>Create repository</strong>.</li>
+      <li>Zkopírujte adresu repozitáře z políčka <em>HTTPS</em>. Vypadá takto:
+        <div class="term"><div class="bar"><span>Adresa</span></div><pre><code>https://github.com/jmeno-zaka/muj-projekt.git</code></pre></div>
+      </li>
+    </ol>
+    <div class="note warn"><strong>Pozor</strong><p>Když na GitHubu zaškrtnete „Add a README file“ a zároveň máte vlastní lokální repozitář, první <code>git push</code> skončí chybou, protože obě strany mají jinou historii. V takovém případě je jednodušší repozitář <a href="#clone">naklonovat</a>.</p></div>
+  </section>
+
+  <!-- ============ 2. LOKÁLNÍ ============ -->
+  <section id="lokalni">
+    <h2><span class="num">2</span> Lokální repozitář</h2>
+    <p>Teď vytvoříme složku projektu ve vašem počítači a řekneme Gitu, ať ji začne sledovat.</p>
+    <ol class="steps">
+      <li>Otevřete PowerShell a přejděte tam, kde chcete mít projekty, třeba do Dokumentů:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>cd ~\Documents</code></pre></div>
+      </li>
+      <li>Vytvořte složku projektu a vejděte do ní:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>mkdir muj-projekt
+cd muj-projekt</code></pre></div>
+      </li>
+      <li>Zapněte v ní Git:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git init</code></pre></div>
+        <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>Initialized empty Git repository in C:/Users/.../Documents/muj-projekt/.git/</code></pre></div>
+        Git vytvořil skrytou složku <code>.git</code>. V ní je celá historie. <strong>Nemažte ji a nic v ní neupravujte.</strong>
+      </li>
+      <li>Vytvořte první soubor, například <code>README.md</code> s popisem projektu:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>Set-Content README.md "# Můj projekt"</code></pre></div>
+        Samozřejmě můžete soubory vytvářet i v editoru (VS Code, Android Studio…).
+      </li>
+      <li>Podívejte se, co Git vidí:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git status</code></pre></div>
+        <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+        <span class="del">README.md</span></code></pre></div>
+        <em>Untracked</em> znamená, že soubor Git zatím nesleduje.
+      </li>
+    </ol>
+    <div class="note warn"><strong>Pozor</strong><p>Nespouštějte <code>git init</code> přímo v Dokumentech nebo na Ploše. Git by pak sledoval všechno, co tam máte. Vždy nejdřív vejděte do složky konkrétního projektu.</p></div>
+  </section>
+
+  <!-- ============ 3. PROPOJENÍ ============ -->
+  <section id="propojeni">
+    <h2><span class="num">3</span> Propojení a první push</h2>
+    <p>Máme prázdný repozitář na GitHubu a lokální repozitář v počítači. Teď je propojíme.</p>
+    <ol class="steps">
+      <li><strong>Udělejte první commit.</strong> Bez něj není co nahrát.
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git add .
+git commit -m "První commit"</code></pre></div>
+        Tečka v <code>git add .</code> znamená „všechno v této složce“.
+      </li>
+      <li><strong>Pojmenujte hlavní větev <code>main</code></strong> (pokud už se tak jmenuje, nic se nestane):
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git branch -M main</code></pre></div>
+      </li>
+      <li><strong>Přidejte adresu GitHubu</strong> jako vzdálený repozitář. Jméno <code>origin</code> je zvyk, tak se mu říká skoro vždycky.
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git remote add origin https://github.com/jmeno-zaka/muj-projekt.git</code></pre></div>
+        Kontrola:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git remote -v</code></pre></div>
+        <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>origin  https://github.com/jmeno-zaka/muj-projekt.git (fetch)
+origin  https://github.com/jmeno-zaka/muj-projekt.git (push)</code></pre></div>
+      </li>
+      <li><strong>Nahrajte commit na GitHub:</strong>
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git push -u origin main</code></pre></div>
+        Přepínač <code>-u</code> si zapamatuje, kam se má nahrávat. Příště už stačí napsat jen <code>git push</code>.
+      </li>
+      <li>Obnovte stránku repozitáře na GitHubu. Uvidíte tam soubor <code>README.md</code>.</li>
+    </ol>
+
+    <h3 id="prihlaseni">Přihlášení: jak Git ví, že jste to vy</h3>
+    <p>Při prvním <code>git push</code> se Git zeptá na přihlášení. Máte tři možnosti:</p>
+    <ul>
+      <li><strong>Git Credential Manager (doporučeno).</strong> Je součástí Gitu pro Windows. Otevře se okno, zvolíte <em>Sign in with your browser</em>, potvrdíte v prohlížeči a hotovo. Windows si přihlášení zapamatují.</li>
+      <li><strong>GitHub CLI.</strong> Nainstalujete nástroj <code>gh</code> a jednou se přihlásíte, on pak nastaví Git za vás:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>winget install --id GitHub.cli -e
+gh auth login</code></pre></div>
+        Na otázky odpovězte: <em>GitHub.com</em> → <em>HTTPS</em> → <em>Yes</em> (přihlásit Git) → <em>Login with a web browser</em>.
+      </li>
+      <li><strong>Osobní token (PAT).</strong> Na GitHubu v <em>Settings → Developer settings → Personal access tokens</em> vytvoříte token a když se Git zeptá na heslo, vložíte <strong>token místo hesla</strong>.</li>
+    </ul>
+    <div class="note warn"><strong>Pozor</strong><p>Obyčejné heslo k účtu GitHub v příkazové řádce nefunguje. Pokud Git chce „Password“, použijte token, nebo se přihlaste jedním z prvních dvou způsobů. Token nikomu neposílejte a nedávejte ho do kódu.</p></div>
+
+    <h3 id="clone">Alternativa: <code>git clone</code></h3>
+    <p>Když začínáte úplně nový projekt, nebo chcete stáhnout projekt, který už na GitHubu existuje, je jednodušší postup obrátit:</p>
+    <ol class="steps">
+      <li>Na GitHubu vytvořte repozitář a tentokrát klidně zaškrtněte <strong>Add a README file</strong>.</li>
+      <li>V PowerShellu ho stáhněte k sobě:
+        <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>cd ~\Documents
+git clone https://github.com/jmeno-zaka/muj-projekt.git
+cd muj-projekt</code></pre></div>
+      </li>
+    </ol>
+    <p><code>git clone</code> udělá najednou <code>git init</code>, <code>git remote add origin</code> i stažení všech souborů. Můžete rovnou pracovat a dělat <code>git push</code>.</p>
+    <div class="note tip"><strong>Tip</strong><p>Clone se hodí i ve chvíli, kdy chcete projekt ze školy dostat na domácí počítač. Doma stačí jednou udělat <code>git clone</code> a pak už jen <code>git pull</code>.</p></div>
+  </section>
+
+  <!-- ============ 4. PŘÍKAZY ============ -->
+  <section id="prikazy">
+    <h2><span class="num">4</span> Příkazy pro každý den</h2>
+    <p>Běžná práce vypadá skoro pořád stejně:</p>
+    <div class="term"><div class="bar"><span>Každodenní koloběh</span></div><pre><code><span class="c"># 0. na začátku práce si stáhněte novinky</span>
+git pull
+<span class="c"># 1. upravíte soubory v editoru…</span>
+<span class="c"># 2. podíváte se, co se změnilo</span>
+git status
+<span class="c"># 3. připravíte změny do commitu</span>
+git add .
+<span class="c"># 4. uložíte je s popisem</span>
+git commit -m "Přidán formulář pro přihlášení"
+<span class="c"># 5. nahrajete na GitHub</span>
+git push</code></pre></div>
+
+    <h3 id="status"><code>git status</code> – co se děje?</h3>
+    <p>Nejdůležitější příkaz. Ukáže, na jaké větvi jste, které soubory jsou změněné, nové nebo připravené do commitu. Když nevíte, co dělat, napište <code>git status</code>.</p>
+    <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>On branch main
+Changes to be committed:
+        <span class="add">modified:   index.html</span>       <span class="c">← připraveno (po git add)</span>
+
+Changes not staged for commit:
+        <span class="del">modified:   style.css</span>        <span class="c">← změněno, ale ještě ne git add</span>
+
+Untracked files:
+        <span class="del">obrazek.png</span>                <span class="c">← nový soubor, Git ho nesleduje</span></code></pre></div>
+    <p>Kratší přehled dostanete přes <code>git status -s</code>.</p>
+
+    <h3 id="add-commit"><code>git add</code> a <code>git commit</code> – uložení změn</h3>
+    <p><code>git add</code> vybere, které změny půjdou do příštího commitu. <code>git commit</code> je pak uloží do historie.</p>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># přidat jeden soubor</span>
+git add index.html
+<span class="c"># přidat víc souborů</span>
+git add index.html style.css
+<span class="c"># přidat všechno ve složce</span>
+git add .
+<span class="c"># uložit commit se zprávou</span>
+git commit -m "Opravena barva tlačítka"</code></pre></div>
+    <div class="note tip"><strong>Jak psát zprávu commitu</strong><p>Krátce a konkrétně popište, <em>co</em> se změnilo: „Přidána stránka Kontakt“, „Opraven výpočet průměru“. Zprávy jako „oprava“, „asdf“ nebo „hotovo“ vám za týden nic neřeknou.</p></div>
+    <div class="note tip"><strong>Malé commity</strong><p>Commitujte často, po každém malém hotovém kroku. Když se něco rozbije, snadno najdete, kde se to stalo.</p></div>
+
+    <h3 id="log"><code>git log</code> – historie</h3>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># podrobná historie</span>
+git log
+<span class="c"># jeden commit na řádek (přehlednější)</span>
+git log --oneline
+<span class="c"># s grafem větví</span>
+git log --oneline --graph --all</code></pre></div>
+    <div class="term out"><div class="bar"><span>Výstup git log --oneline</span></div><pre><code><span class="k">a3f9c21</span> Opravena barva tlačítka
+<span class="k">7b1e004</span> Přidána stránka Kontakt
+<span class="k">c0d4e88</span> První commit</code></pre></div>
+    <p>Kódy vlevo (<code>a3f9c21</code>) jsou zkrácené identifikátory commitů. Když je výpis dlouhý, listujete mezerníkem a ukončíte klávesou <kbd>q</kbd>.</p>
+
+    <h3 id="diff"><code>git diff</code> – co přesně jsem změnil?</h3>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># změny, které ještě nejsou v git add</span>
+git diff
+<span class="c"># změny, které už jsou připravené (po git add)</span>
+git diff --staged
+<span class="c"># jen jeden soubor</span>
+git diff style.css</code></pre></div>
+    <div class="term out"><div class="bar"><span>Výstup</span></div><pre><code>--- a/style.css
++++ b/style.css
+@@ -3,3 +3,3 @@ button {
+<span class="del">-  background: red;</span>
+<span class="add">+  background: green;</span>
+   padding: 8px;</code></pre></div>
+    <p>Řádky s <code>-</code> byly odstraněny, řádky s <code>+</code> přidány. Opět ukončíte klávesou <kbd>q</kbd>.</p>
+
+    <h3 id="push-pull"><code>git push</code> a <code>git pull</code> – synchronizace s GitHubem</h3>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># nahrát vaše commity na GitHub</span>
+git push
+<span class="c"># stáhnout commity z GitHubu (třeba z domácího počítače nebo od spolužáka)</span>
+git pull</code></pre></div>
+    <p>Pravidlo pro práci na více počítačích: <strong>na začátku <code>git pull</code>, na konci <code>git push</code></strong>.</p>
+    <div class="note warn"><strong>Pozor</strong><p><code>git push</code> nahrává jen <em>commity</em>. Soubory, které jste upravili, ale necommitovali, na GitHub nedorazí.</p></div>
+
+    <h3 id="vetve"><code>git branch</code>, <code>git switch</code>, <code>git merge</code> – větve</h3>
+    <p>Větev je samostatná linie práce. Na nové funkci můžete pracovat ve vlastní větvi a hlavní větev <code>main</code> zůstane funkční. Až je funkce hotová, větev spojíte zpět.</p>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># výpis větví (hvězdička = kde právě jste)</span>
+git branch
+<span class="c"># vytvořit novou větev</span>
+git branch nova-funkce
+<span class="c"># přepnout se na ni</span>
+git switch nova-funkce
+<span class="c"># obojí najednou: vytvořit a přepnout</span>
+git switch -c nova-funkce</code></pre></div>
+    <p>Ve starších návodech uvidíte <code>git checkout</code>. Dělá totéž, jen má víc funkcí a snáz se splete:</p>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># starší zápis pro: git switch nova-funkce</span>
+git checkout nova-funkce
+<span class="c"># starší zápis pro: git switch -c nova-funkce</span>
+git checkout -b nova-funkce</code></pre></div>
+    <p>Když je práce ve větvi hotová a commitnutá, spojte ji do <code>main</code>:</p>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># 1. přepněte se do větve, KAM chcete změny přidat</span>
+git switch main
+<span class="c"># 2. připojte do ní práci z větve nova-funkce</span>
+git merge nova-funkce
+<span class="c"># 3. hotovou větev můžete smazat</span>
+git branch -d nova-funkce
+<span class="c"># 4. nahrajte výsledek na GitHub</span>
+git push</code></pre></div>
+    <p>Větev můžete nahrát na GitHub i samostatně: <code>git push -u origin nova-funkce</code>.</p>
+    <div class="note warn"><strong>Konflikt při merge</strong><p>Když dvě větve změní stejný řádek, Git neví, kterou verzi nechat, a ohlásí <em>CONFLICT</em>. V souboru pak najdete značky:</p>
+      <div class="term"><div class="bar"><span>Soubor se konfliktem</span></div><pre><code><span class="k">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+  background: green;
+<span class="k">=======</span>
+  background: blue;
+<span class="k">&gt;&gt;&gt;&gt;&gt;&gt;&gt; nova-funkce</span></code></pre></div>
+      <p>Soubor upravte tak, jak má být (značky smažte), uložte a dokončete: <code>git add .</code> a <code>git commit</code>. VS Code nabízí tlačítka „Accept Current / Incoming Change“, která to usnadní.</p>
+    </div>
+
+    <h3 id="gitignore"><code>.gitignore</code> – co do repozitáře nepatří</h3>
+    <p>Soubor <code>.gitignore</code> v kořeni projektu říká Gitu, které soubory a složky má ignorovat. Patří tam věci, které se dají znovu vytvořit (výsledky kompilace, stažené knihovny), osobní nastavení editoru a hlavně <strong>hesla a klíče</strong>.</p>
+    <div class="term"><div class="bar"><span>.gitignore</span></div><pre><code><span class="c"># výsledky kompilace</span>
+build/
+bin/
+obj/
+*.class
+<span class="c"># knihovny, které se dají stáhnout znovu</span>
+node_modules/
+<span class="c"># nastavení editorů</span>
+.idea/
+.vscode/
+<span class="c"># systémové soubory</span>
+Thumbs.db
+.DS_Store
+<span class="c"># tajné údaje – NIKDY na GitHub</span>
+.env
+*.key
+<span class="c"># logy</span>
+*.log</code></pre></div>
+    <p>Soubor vytvoříte v editoru, nebo v PowerShellu:</p>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>Set-Content .gitignore "build/`n.idea/`n*.log"
+git add .gitignore
+git commit -m "Přidán .gitignore"</code></pre></div>
+    <div class="note tip"><strong>Tip</strong><p>Hotové šablony pro různé jazyky a nástroje najdete v repozitáři <a href="https://github.com/github/gitignore" target="_blank" rel="noopener">github/gitignore</a>. GitHub vám je nabídne i při zakládání repozitáře.</p></div>
+    <div class="note warn"><strong>Pozor</strong><p><code>.gitignore</code> nepomůže u souboru, který už je commitnutý. Ten musíte z Gitu nejdřív odebrat (soubor na disku zůstane): <code>git rm --cached heslo.txt</code>, pak commit. Pokud šlo o heslo nebo klíč a už je na GitHubu, považujte ho za prozrazený a změňte ho.</p></div>
+
+    <h3 id="restore"><code>git restore</code> – vrácení změn</h3>
+    <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code><span class="c"># zahodit neuložené úpravy souboru (vrátí ho do stavu posledního commitu)</span>
+git restore style.css
+<span class="c"># vzít soubor zpět z přípravné oblasti (opak git add), úpravy zůstanou</span>
+git restore --staged style.css
+<span class="c"># obnovit soubor z konkrétního staršího commitu</span>
+git restore --source a3f9c21 style.css</code></pre></div>
+    <div class="note warn"><strong>Pozor</strong><p><code>git restore soubor</code> vaše neuložené úpravy <strong>nevratně smaže</strong>. Nejdřív si je prohlédněte přes <code>git diff</code>.</p></div>
+    <p>Chcete změnit zprávu posledního commitu, který jste ještě nepushnuli? Použijte <code>git commit --amend -m "Nová zpráva"</code>.</p>
+  </section>
+
+  <!-- ============ 5. VS CODE ============ -->
+  <section id="vscode">
+    <h2><span class="num">5</span> Git ve VS Code</h2>
+    <p>Visual Studio Code má Git zabudovaný. Všechno, co jste se naučili v příkazové řádce, jde udělat i klikáním. Pod tlačítky VS Code spouští ty samé příkazy <code>git</code>, takže oba způsoby můžete libovolně kombinovat.</p>
+    <div class="note warn"><strong>Pozor</strong><p>VS Code Git <strong>neobsahuje</strong>, jen ho používá. Nejdřív musí být Git nainstalovaný a nastavený (jméno a e-mail) podle kapitoly <a href="#priprava">Příprava</a>. Pokud VS Code hlásí „Git not found“, nainstalujte Git a VS Code restartujte.</p></div>
+
+    <h3 id="vsc-panel">Panel Source Control</h3>
+    <p>Git ve VS Code najdete v levém panelu pod ikonou rozvětvené čáry, nebo zkratkou <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>. Číslo na ikoně ukazuje počet změněných souborů. Panel je vlastně grafický <code>git status</code>:</p>
+    <ul>
+      <li><strong>Changes</strong> – změněné soubory, které ještě nejsou připravené (před <code>git add</code>).</li>
+      <li><strong>Staged Changes</strong> – připravené soubory (po <code>git add</code>).</li>
+      <li>Kliknutím na soubor se otevře porovnání vlevo „před“ a vpravo „po“, tedy <code>git diff</code>.</li>
+    </ul>
+    <p>Písmeno vedle souboru říká, co se s ním stalo:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Písmeno</th><th>Význam</th></tr></thead>
+        <tbody>
+          <tr><td><code>U</code></td><td>Untracked – nový soubor, Git ho zatím nesleduje.</td></tr>
+          <tr><td><code>A</code></td><td>Added – nový soubor připravený do commitu.</td></tr>
+          <tr><td><code>M</code></td><td>Modified – upravený soubor.</td></tr>
+          <tr><td><code>D</code></td><td>Deleted – smazaný soubor.</td></tr>
+          <tr><td><code>C</code></td><td>Conflict – konflikt při merge, je potřeba ho vyřešit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Soubory zapsané v <code>.gitignore</code> jsou v Průzkumníku souborů zašedlé. Vlevo dole ve stavovém řádku vidíte název aktuální větve.</p>
+
+    <h3 id="vsc-zacatek">Nový projekt a publikace na GitHub</h3>
+    <p>VS Code umí kapitoly 1 až 3 zvládnout za vás. Repozitář na GitHubu nemusíte zakládat ručně.</p>
+    <ol class="steps">
+      <li>Otevřete složku projektu: <strong>File → Open Folder…</strong> a vyberte <code>muj-projekt</code>.</li>
+      <li>Přepněte se do panelu Source Control a klikněte na <strong>Initialize Repository</strong>. To je totéž jako <code>git init</code>.</li>
+      <li>Napište zprávu do políčka nahoře (např. <em>První commit</em>) a klikněte na <strong>Commit</strong>. Když se VS Code zeptá, jestli má rovnou připravit všechny změny („stage all changes“), zvolte <strong>Yes</strong>.</li>
+      <li>Klikněte na <strong>Publish Branch</strong>. VS Code vás vyzve k přihlášení ke GitHubu, potvrďte to v prohlížeči.</li>
+      <li>Vyberte <strong>Publish to GitHub private repository</strong> nebo <strong>public repository</strong> a potvrďte název. VS Code vytvoří repozitář na GitHubu, přidá <code>origin</code> a udělá první <code>push</code>.</li>
+    </ol>
+    <div class="note tip"><strong>Naklonování existujícího projektu</strong><p>Na úvodní stránce VS Code klikněte na <strong>Clone Git Repository…</strong>, nebo stiskněte <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, napište <code>Git: Clone</code> a vložte adresu <code>https://github.com/jmeno-zaka/muj-projekt.git</code>. Vyberete složku, kam se má projekt uložit, a VS Code ho rovnou otevře.</p></div>
+    <div class="note tip"><strong>Přihlášení ke GitHubu</strong><p>Svůj účet vidíte a spravujete přes ikonu postavy vlevo dole (<strong>Accounts</strong>). Když se tam přihlásíte k GitHubu, VS Code toto přihlášení použije i pro <code>push</code> a <code>pull</code>.</p></div>
+
+    <h3 id="vsc-commit">Commit a synchronizace</h3>
+    <ol class="steps">
+      <li>Upravte soubory. V panelu Source Control se objeví v sekci <strong>Changes</strong>.</li>
+      <li>Najeďte myší na soubor a klikněte na <kbd>+</kbd> (<em>Stage Changes</em>). Plus u nadpisu <strong>Changes</strong> připraví všechny soubory najednou.</li>
+      <li>Do políčka <em>Message</em> napište zprávu commitu a klikněte na <strong>Commit</strong>, nebo stiskněte <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li>
+      <li>Klikněte na <strong>Sync Changes</strong>. To udělá nejdřív <code>git pull</code> a pak <code>git push</code>. Šipky s čísly ve stavovém řádku dole ukazují, kolik commitů čeká na stažení (↓) a kolik na odeslání (↑).</li>
+    </ol>
+    <p>Užitečná tlačítka u souboru (zobrazí se po najetí myší):</p>
+    <ul>
+      <li><strong>↶ Discard Changes</strong> – zahodí úpravy, stejně jako <code>git restore soubor</code>. Nevratné, VS Code se proto nejdřív zeptá.</li>
+      <li><strong>− Unstage Changes</strong> (v sekci Staged Changes) – jako <code>git restore --staged soubor</code>.</li>
+      <li><strong>Open File</strong> – otevře soubor k úpravám místo porovnání.</li>
+    </ul>
+    <p>Historii commitů najdete v panelu Source Control v části <strong>Graph</strong> (dříve <em>Timeline</em>). Historii jednoho souboru ukazuje <strong>Timeline</strong> dole v Průzkumníku souborů.</p>
+    <div class="note tip"><strong>Terminál přímo ve VS Code</strong><p>Zkratkou <kbd>Ctrl</kbd>+<kbd>`</kbd> (klávesa pod Esc) otevřete terminál, který už je ve složce projektu. Všechny příkazy z tohoto návodu v něm fungují. Klikání se hodí na běžnou práci, příkazy na všechno ostatní.</p></div>
+
+    <h3 id="vsc-vetve">Větve a konflikty</h3>
+    <ul>
+      <li><strong>Přepnutí nebo vytvoření větve:</strong> klikněte na název větve vlevo dole ve stavovém řádku. Nabídne se seznam větví a volba <strong>Create new branch…</strong> (to je <code>git switch -c</code>).</li>
+      <li><strong>Merge:</strong> přepněte se na <code>main</code>, stiskněte <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, napište <code>Git: Merge…</code> a vyberte větev, kterou chcete připojit.</li>
+      <li><strong>Konflikt:</strong> soubor se objeví v sekci <strong>Merge Changes</strong> s písmenem <code>C</code>. V souboru uvidíte nad konfliktem odkazy <em>Accept Current Change</em> (vaše verze), <em>Accept Incoming Change</em> (verze z druhé větve), <em>Accept Both Changes</em> (obě). Vyberte, soubor uložte, dejte <kbd>+</kbd> a commitněte. Tlačítko <strong>Resolve in Merge Editor</strong> otevře přehlednější editor se třemi sloupci.</li>
+    </ul>
+    <div class="note tip"><strong>VS Code místo Vimu</strong><p>Když chcete, aby Git pro psaní zpráv otevíral VS Code místo editoru Vim, nastavte jednou:</p>
+      <div class="term"><div class="bar"><span>PowerShell</span></div><pre><code>git config --global core.editor "code --wait"</code></pre></div>
+    </div>
+
+    <h3 id="vsc-mapa">Příkaz ↔ tlačítko ve VS Code</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Příkaz</th><th>Ve VS Code</th></tr></thead>
+        <tbody>
+          <tr><td><code>git init</code></td><td>Source Control → Initialize Repository</td></tr>
+          <tr><td><code>git clone</code></td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → Git: Clone</td></tr>
+          <tr><td><code>git status</code></td><td>Panel Source Control (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>)</td></tr>
+          <tr><td><code>git diff</code></td><td>Kliknutí na změněný soubor</td></tr>
+          <tr><td><code>git add</code></td><td><kbd>+</kbd> u souboru (Stage Changes)</td></tr>
+          <tr><td><code>git commit -m</code></td><td>Zpráva + Commit (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>)</td></tr>
+          <tr><td><code>git push</code> / <code>git pull</code></td><td>Sync Changes, nebo menu <strong>…</strong> → Push / Pull</td></tr>
+          <tr><td><code>git log</code></td><td>Sekce Graph v Source Control</td></tr>
+          <tr><td><code>git switch</code></td><td>Název větve vlevo dole</td></tr>
+          <tr><td><code>git merge</code></td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → Git: Merge…</td></tr>
+          <tr><td><code>git restore</code></td><td>↶ Discard Changes</td></tr>
+          <tr><td><code>git restore --staged</code></td><td>− Unstage Changes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Pokud chcete pracovat s pull requesty a issues z GitHubu přímo ve VS Code, nainstalujte si rozšíření <strong>GitHub Pull Requests</strong> (od GitHubu) z panelu Extensions (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>).</p>
+  </section>
+
+  <!-- ============ CHYBY ============ -->
+  <section id="chyby">
+    <h2>Časté chyby a jak je opravit</h2>
+    <div class="errors">
+      <div class="err">
+        <span class="msg">fatal: not a git repository (or any of the parent directories): .git</span>
+        <p>Jste ve špatné složce. Přejděte do složky projektu (<code>cd muj-projekt</code>), nebo v ní nejdřív spusťte <code>git init</code>.</p>
+      </div>
+      <div class="err">
+        <span class="msg">Author identity unknown
+*** Please tell me who you are.</span>
+        <p>Chybí jméno a e-mail. Spusťte dva příkazy <code>git config --global user.name …</code> a <code>user.email …</code> z kapitoly <a href="#priprava">Příprava</a>.</p>
+      </div>
+      <div class="err">
+        <span class="msg">error: src refspec main does not match any</span>
+        <p>Nemáte ještě žádný commit, nebo se vaše větev jmenuje jinak (např. <code>master</code>). Udělejte <code>git add .</code> a <code>git commit -m "…"</code>, pak <code>git branch -M main</code> a znovu push.</p>
+      </div>
+      <div class="err">
+        <span class="msg">error: remote origin already exists.</span>
+        <p>Adresu už jste přidali. Pokud je špatně, opravte ji: <code>git remote set-url origin https://github.com/jmeno-zaka/muj-projekt.git</code></p>
+      </div>
+      <div class="err">
+        <span class="msg">! [rejected]        main -&gt; main (fetch first)
+hint: Updates were rejected because the remote contains work that you do not have locally.</span>
+        <p>Na GitHubu je něco, co nemáte u sebe (třeba commit z jiného počítače). Udělejte <code>git pull</code> a pak znovu <code>git push</code>.</p>
+      </div>
+      <div class="err">
+        <span class="msg">fatal: refusing to merge unrelated histories</span>
+        <p>Na GitHubu jste při zakládání zaškrtli README a lokálně máte vlastní historii. Jednou spusťte <code>git pull origin main --allow-unrelated-histories</code>, případně vyřešte konflikt, a pak <code>git push</code>.</p>
+      </div>
+      <div class="err">
+        <span class="msg">remote: Support for password authentication was removed.</span>
+        <p>Zadali jste heslo k účtu. Použijte místo něj token, nebo se přihlaste přes Git Credential Manager či <code>gh auth login</code> (viz <a href="#prihlaseni">Přihlášení</a>).</p>
+      </div>
+      <div class="err">
+        <span class="msg">Po git commit se otevřel divný editor a nejde zavřít</span>
+        <p>Zapomněli jste <code>-m "zpráva"</code> a Git otevřel editor Vim. Napište zprávu, stiskněte <kbd>Esc</kbd>, napište <code>:wq</code> a <kbd>Enter</kbd>. Příště použijte <code>git commit -m "…"</code>, nebo si nastavte VS Code jako editor (viz <a href="#vsc-vetve">Git ve VS Code</a>).</p>
+      </div>
+      <div class="err">
+        <span class="msg">warning: in the working copy of 'index.html', LF will be replaced by CRLF</span>
+        <p>Jen upozornění na rozdílné konce řádků ve Windows a Linuxu. Nic se nerozbilo, můžete pokračovat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAHÁK ============ -->
+  <section id="tahak">
+    <h2>Tahák</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Příkaz</th><th>Co udělá</th></tr></thead>
+        <tbody>
+          <tr><td><code>git init</code></td><td>Zapne Git v aktuální složce.</td></tr>
+          <tr><td><code>git clone &lt;adresa&gt;</code></td><td>Stáhne repozitář z GitHubu do nové složky.</td></tr>
+          <tr><td><code>git status</code></td><td>Ukáže, co je změněné a co připravené.</td></tr>
+          <tr><td><code>git add .</code></td><td>Připraví všechny změny do commitu.</td></tr>
+          <tr><td><code>git commit -m "…"</code></td><td>Uloží připravené změny do historie.</td></tr>
+          <tr><td><code>git log --oneline</code></td><td>Stručná historie commitů.</td></tr>
+          <tr><td><code>git diff</code></td><td>Ukáže změny po řádcích.</td></tr>
+          <tr><td><code>git remote add origin &lt;adresa&gt;</code></td><td>Propojí lokální repozitář s GitHubem.</td></tr>
+          <tr><td><code>git push</code></td><td>Nahraje commity na GitHub.</td></tr>
+          <tr><td><code>git pull</code></td><td>Stáhne commity z GitHubu.</td></tr>
+          <tr><td><code>git branch</code></td><td>Vypíše větve.</td></tr>
+          <tr><td><code>git switch -c &lt;větev&gt;</code></td><td>Vytvoří novou větev a přepne se na ni.</td></tr>
+          <tr><td><code>git switch &lt;větev&gt;</code></td><td>Přepne na existující větev.</td></tr>
+          <tr><td><code>git merge &lt;větev&gt;</code></td><td>Připojí zadanou větev do aktuální.</td></tr>
+          <tr><td><code>git restore &lt;soubor&gt;</code></td><td>Zahodí neuložené úpravy souboru.</td></tr>
+          <tr><td><code>git restore --staged &lt;soubor&gt;</code></td><td>Vrátí soubor z přípravné oblasti.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<footer>Příklady používají jméno <code>jmeno-zaka</code> a projekt <code>muj-projekt</code>. Nahraďte je svým uživatelským jménem na GitHubu a názvem svého projektu.</footer>
+
+<script>
+  document.querySelectorAll('.term:not(.out)').forEach(function (block) {
+    var bar = block.querySelector('.bar');
+    var code = block.querySelector('pre code');
+    if (!bar || !code) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'Kopírovat';
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var done = function () { btn.textContent = 'Zkopírováno'; setTimeout(function () { btn.textContent = 'Kopírovat'; }, 1500); };
+      var fallback = function () {
+        var r = document.createRange(); r.selectNodeContents(code);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Označeno – Ctrl+C';
+      };
+      try {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } catch (e) { fallback(); }
+    });
+    bar.appendChild(btn);
+  });
+</script>
+
+</body>
+</html>
